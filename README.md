@@ -145,6 +145,4 @@ If you change the UI, refresh the README screenshot (Talkover needs Screen Recor
 
 ## License
 
-Talkover is free to use, modify and share, but **you may not sell it**. That includes selling copies, charging for a product or service built mainly on it, or charging for hosting or support of it.
-
-The license is [MIT with the Commons Clause](LICENSE). Because of that restriction it is *source-available* rather than OSI "open source".
+[MIT](LICENSE)
