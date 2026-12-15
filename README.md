@@ -34,10 +34,28 @@ Talkover records everything natively with Apple's ScreenCaptureKit, with no driv
 ## Requirements
 
 - **macOS 15 Sequoia or later**: microphone capture through ScreenCaptureKit needs macOS 15
-- **Xcode 16+** or just the **Command Line Tools** (`xcode-select --install`)
 - Apple Silicon or Intel
+- To build from source: **Xcode 16+** or just the **Command Line Tools** (`xcode-select --install`)
 
-## Install
+## Download
+
+1. Download **Talkover-1.0.0.zip** from the [latest release](https://github.com/rymameuri/talkover/releases/latest) and unzip it.
+2. Drag **Talkover.app** into your **Applications** folder.
+3. Open it. The first time, macOS will say it *"could not verify Talkover is free of malware"*. That's because the app isn't notarized by Apple (notarizing requires a paid Apple Developer account), not because anything is wrong with it. To allow it once:
+   - Click **Done** on that message.
+   - Open **System Settings › Privacy & Security**, scroll down to *"Talkover was blocked…"*, click **Open Anyway** and confirm.
+
+   Or, in Terminal:
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/Talkover.app
+   ```
+
+The download runs on both Apple Silicon and Intel Macs with macOS 15 Sequoia or later.
+
+## Build from source
+
+If you'd rather build it yourself:
 
 ```bash
 git clone https://github.com/rymameuri/talkover.git
@@ -46,9 +64,7 @@ cd talkover
 open Talkover.app
 ```
 
-Drag `Talkover.app` into `/Applications` if you'd like to keep it.
-
-### First launch
+## First launch
 
 macOS asks for two permissions:
 
@@ -123,7 +139,7 @@ Icon/
   make_icon.swift  draws the app icon → icon.png
 docs/
   screenshot.png   README screenshot (made with --snapshot)
-build.sh           builds and signs Talkover.app
+build.sh           builds Talkover.app (--release: universal zip in dist/)
 ```
 
 ## Contributing
