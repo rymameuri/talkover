@@ -9,6 +9,10 @@
   and mixes them so your voice never gets buried.
 </p>
 
+<p align="center">
+  <img src="docs/screenshot.png" width="440" alt="Talkover window: screen and microphone pickers, audio priority set to My voice, auto-ducking on, and a red Start Recording button">
+</p>
+
 ---
 
 macOS's built-in recorder can't capture the sound your Mac is playing. Most tools that can need a virtual audio driver, and they give you one flat mix where a loud video drowns out what you're saying.
@@ -117,6 +121,8 @@ Tests/
   MixTest/main.swift
 Icon/
   make_icon.swift  draws the app icon → icon.png
+docs/
+  screenshot.png   README screenshot (made with --snapshot)
 build.sh           builds and signs Talkover.app
 ```
 
@@ -130,6 +136,12 @@ Issues and pull requests are welcome. Ideas that would fit well:
 - Webcam overlay
 
 Please run `./Tests/run.sh` before opening a PR that touches `Engine.swift`.
+
+If you change the UI, refresh the README screenshot (Talkover needs Screen Recording permission for this):
+
+```bash
+./build.sh && open -W Talkover.app --args --snapshot "$PWD/docs/screenshot.png"
+```
 
 ## License
 

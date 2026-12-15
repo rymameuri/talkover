@@ -25,6 +25,55 @@ struct TalkoverApp: App {
     }
 }
 
+// MARK: - README screenshot
+// `open Talkover.app --args --snapshot /path/to/screenshot.png` saves a PNG of the main window and quits.
+
+enum Snapshot {
+    static var requestedPath: String? {
+        let args = CommandLine.arguments
+        guard let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    @MainActor
+    static func captureMainWindow(to path: String) async {
+        do {
+            // Put the window on the sharpest (Retina) screen so the PNG is 2×.
+            if let nsWindow = NSApp.windows.first(where: { $0.title == "Talkover" }),
+               let screen = NSScreen.screens.max(by: { $0.backingScaleFactor < $1.backingScaleFactor }) {
+                let f = screen.visibleFrame
+                nsWindow.setFrameOrigin(NSPoint(x: f.midX - nsWindow.frame.width / 2, y: f.midY - nsWindow.frame.height / 2))
+                nsWindow.makeKeyAndOrderFront(nil)
+            }
+            // Capture the window in its active (colored) state.
+            for _ in 0..<20 where !NSApp.isActive {
+                NSApp.activate(ignoringOtherApps: true)
+                try await Task.sleep(for: .milliseconds(150))
+            }
+            try await Task.sleep(for: .seconds(1.5))   // let the window settle
+            let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+            let pid = ProcessInfo.processInfo.processIdentifier
+            guard let window = content.windows.first(where: { $0.owningApplication?.processID == pid && $0.title == "Talkover" }) else {
+                throw RecorderError.export("main window not found")
+            }
+            let filter = SCContentFilter(desktopIndependentWindow: window)
+            let config = SCStreamConfiguration()
+            config.ignoreShadowsSingleWindow = false
+            config.showsCursor = false
+            let scale = CGFloat(filter.pointPixelScale)
+            config.width = Int(filter.contentRect.width * scale)
+            config.height = Int(filter.contentRect.height * scale)
+            let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+            let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!
+            try png.write(to: URL(fileURLWithPath: path))
+            print("Saved \(path) (\(image.width)×\(image.height))")
+        } catch {
+            FileHandle.standardError.write("Snapshot failed: \(error.localizedDescription)\n".data(using: .utf8)!)
+        }
+        NSApp.terminate(nil)
+    }
+}
+
 // MARK: - UI
 
 struct ContentView: View {
@@ -95,7 +144,10 @@ struct ContentView: View {
         }
         .padding(20)
         .frame(width: 440)
-        .task { await r.refresh() }
+        .task {
+            await r.refresh()
+            if let path = Snapshot.requestedPath { await Snapshot.captureMainWindow(to: path) }
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             if r.state == .idle { Task { await r.refresh() } }
         }
